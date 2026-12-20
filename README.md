@@ -27,8 +27,8 @@ mouse connects straight to the keyboard.
 
 ## Layout
 
-Five layers: two base layers (US / JA), lower, raise, and adjust (lower + raise
-via a conditional/tri-layer).
+Six layers: two base layers (US / JA), lower, JA lower (lower in JA mode),
+raise, and adjust (lower + raise via a conditional/tri-layer).
 
 ![tk46v6b keymap](docs/keymap.svg)
 
@@ -37,7 +37,7 @@ The chart above is generated from `tk46v6.keymap` and the physical layout in
 Compact printable chart: [docs/tk46v6_keymap_compact.pdf](docs/tk46v6_keymap_compact.pdf)
 (source: `docs/tk46v6_keymap_compact.pages`).
 
-### Base layers: US and JA (AZIK)
+### Base layers: US and JA (kana input)
 
 The thumb Ctrl keys switch the IME and the base layer together
 (hold = Ctrl as before):
@@ -47,18 +47,39 @@ The thumb Ctrl keys switch the IME and the base layer together
 | Left thumb Ctrl | LANG2 (英数) + US layer |
 | Right thumb Ctrl | LANG1 (かな) + JA layer |
 
-The JA layer is the US layer with these changes for AZIK romaji input:
+The JA layer is for **JIS kana input** (かな入力; set the IME's input method to
+kana). Letter keys type kana directly, so the JA layer is the US layer with
+these changes:
 
-| Position | US | JA |
+| Position | US | JA (sends) |
 | --- | --- | --- |
-| Home row, right end | `@` | `;` (AZIK: っ) |
-| Bottom row, right end | `¥` | `:` (AZIK: ー) |
-| Raise key, tap | — | Ctrl-M |
+| Home row, right end | `@` | ー (`¥` key) |
+| Bottom row, right end | `¥` | ？ (Option+Shift+`/`) |
+| Bottom row, left end | `_` | — (ろ is on JA lower) |
+| Raise key, tap | — | Ctrl-M (commit; hold is still raise) |
 
-`@` and `¥` stay reachable in JA mode on the lower layer (bottom right).
-The IME needs an AZIK romaji table (e.g. Google 日本語入力).
+？ relies on the macOS Japanese IME, which maps Option+Shift+め to ？ in kana
+input; other IMEs (e.g. azooKey) may type something else (…).
+Ctrl-M is sent as a real key stroke (Ctrl down, M, Ctrl up) so that the macOS
+IME commits on the first press.
+
 The layer is keyboard-side state: if the IME is switched another way, tap
 英数 / かな once to resync.
+
+### JA lower layer
+
+The kana that sit on the number row and the symbol keys of a JIS keyboard.
+It is a conditional layer (JA + lower) above lower, so its `&trans` keys fall
+through to lower: holding lower in JA mode gives lower's digits as kana (1–9:
+ぬふあうえおやゆよ) plus:
+
+| Row | Keys |
+| --- | --- |
+| Top, right | わ (`0`) ほ (`-`) へ (`^`) |
+| Home, right end | ゛ (`@`) ゜ (`[`) 「 (Shift+`[`) |
+| Bottom, right | れ (`;`) け (`:`) む (`]`) ろ (`_`) 」 (Shift+`]`) |
+
+In US mode lower is unchanged.
 
 ### Adjust layer
 
@@ -94,7 +115,7 @@ into data:
 | --- | --- |
 | `keymap/config.yaml` | keymap-drawer settings: JIS legends for the US-named HID codes from `keycode_japanese.h`, display names for the custom behaviors |
 | `keymap/gen.sh` | Generator script |
-| `keymap/tk46v6b.yaml` | Generated: per-layer legends, in key-position order (`US`, `JA`, `Lower`, `Raise`, `Adjust`) |
+| `keymap/tk46v6b.yaml` | Generated: per-layer legends, in key-position order (`US`, `JA`, `Lower`, `JA_Lower`, `Raise`, `Adjust`) |
 | `docs/keymap.svg` | Generated: the chart above |
 
 ```sh
@@ -107,10 +128,10 @@ The **Keymap data** workflow (`.github/workflows/keymap.yml`) runs the same
 script on every push that touches the keymap, the dtsi or `keymap/`, and
 commits the results. Changes under `keymap/` do not trigger a firmware build.
 
-`keymap/tk46v6b.yaml` together with `tk46v6.dtsi` is what the AZIK typing
-practice app reads to draw this keyboard and highlight the next key. Layer
-names are kept equal to the layer-key legends (`Lower`, `Raise`) so the app
-can tell which layer key to hold. When adding a custom behavior, give it a
+`keymap/tk46v6b.yaml` together with `tk46v6.dtsi` is what the typing practice
+app reads to draw this keyboard and highlight the next key. Layer names are
+kept equal to the layer-key legends (`Lower`, `Raise`) so the app can tell
+which layer key to hold; `JA_Lower` is reached by holding `Lower` in JA mode. When adding a custom behavior, give it a
 display name under `raw_binding_map` in `keymap/config.yaml`.
 
 ## Shields
